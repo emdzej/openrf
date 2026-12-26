@@ -74,7 +74,8 @@ Options are launch parameters (`--param name=value`; in the browser, URL query p
 `play=1` (straight into the `level` map, level 1 by default), `play2=1` (straight into a 2-player game:
 "Driving School" or the `level` 2-player map), `level=<n | path>` (n = 1..100 one-player maps, 101..204
 two-player maps, or a path such as `WORLDS/2PLAYER/LEVEL3/RFMAP115.RFM`; the player count comes from the map),
-`viewer=1` (map viewer), `p1=` / `p2=` (player names, default "Player 1" / "Player 2"; after a 2-player game
+`viewer=1` (map viewer), `nopads=1` (ignore gamepads: a connected controller with a drifting stick otherwise
+steers player 1's vehicle), `p1=` / `p2=` (player names, default "Player 1" / "Player 2"; after a 2-player game
 the scores, wins per side and draws, are kept per pair of names).
 Title screen: `1`–`9` start the first map of a difficulty level, `Shift`+`1`–`9` the same for two players,
 `F2` the current map, `F3` the current two-player map.
