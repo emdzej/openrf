@@ -52,6 +52,7 @@ static uint32_t *rgba, *rgba_movie;
 static int movie_w, movie_h;
 static uint64_t virt_ms;                 /* 16 ms per present */
 static uint32_t pads[4], pads_prev;      /* pads_prev: all pads OR-ed at the previous plat_poll */
+static bool ignore_pads;                 /* launch param nopads=1: gamepads ignored (drifting sticks etc.) */
 static bool keys[KEY_COUNT];             /* held, by KEY_* (USB HID usage) */
 static bool any_edge, new_frame;         /* new_frame: no plat_poll yet in this gasm_frame */
 
@@ -174,7 +175,7 @@ static bool read_keys(void)
 bool plat_poll(void)
 {
     uint32_t all = 0;
-    for (uint32_t p = 0; p < 4; p++) all |= pads[p] = gasm_input_pad(p);
+    for (uint32_t p = 0; p < 4; p++) all |= pads[p] = ignore_pads ? 0 : gasm_input_pad(p);
     any_edge = (all & ~pads_prev) != 0;
     pads_prev = all;
     if (new_frame) {
@@ -399,6 +400,7 @@ GASM_EXPORT("gasm_init") int32_t openrf_gasm_init(void)
     if (param("level", level_arg, sizeof level_arg) && *level_arg) { args[argc++] = "--level"; args[argc++] = level_arg; }
     args[argc] = NULL;
 
+    ignore_pads = param_on("nopads");
     param_env("demo", "OPENRF_DEMO");
     param_env("cam_h", "OPENRF_CAM_H");
     param_env("sfx_log", "OPENRF_SFX_LOG");
