@@ -17,7 +17,8 @@ pair, or an `.iso`), with no extraction needed.
   in the browser's storage for this site.
 
 To use an image as a folder, [mount it](/howto/extract-cd#mount-it). `RFIRE.BIN` is found regardless of
-upper/lower case, and is checked against the supported build (431,616 bytes, CRC-32 `64c49a1b`).
+upper/lower case, and is checked against the supported builds: the European release (431,616 bytes,
+CRC-32 `64c49a1b`) and the US release (432,128 bytes, CRC-32 `5a8db5ad`).
 
 ## From a disc image
 
@@ -30,5 +31,6 @@ The game runs exactly as from the extracted folder. To extract the files anyway,
 
 OpenRF targets the **Windows 95 edition** (`RFIRE.EXE` + `RFIRE.BIN`, `ART/ART.CAR`, `.RFM` maps,
 `.STM` movies, `SOUND/SCORE.WAV`). It was developed with the European release
-(English, French, German, Spanish, Italian). The 3DO version uses different file formats
-and is not supported.
+(English, French, German, Spanish, Italian), and the US release is supported too: its `RFIRE.BIN`
+is a different build (the tables sit at other addresses), which OpenRF maps into the layout it
+uses when the file is loaded. The 3DO version uses different file formats and is not supported.

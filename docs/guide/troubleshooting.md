@@ -10,10 +10,10 @@ from the root of the Return Fire CD into the same folder. OpenRF reads the origi
 (models, objects, sounds) from it. See [Game data](./game-data).
 
 ### “RFIRE.BIN … is not the supported version”
-The file is a different build or was damaged in copying. OpenRF supports the Windows 95 release
-(431,616 bytes, CRC-32 `64c49a1b`). Copy it from the CD again. If you have a different
-release, please [report it](https://github.com/emdzej/openrf/issues) with the size and CRC-32
-shown in the message.
+The file is a different build or was damaged in copying. OpenRF supports the European Windows 95
+release (431,616 bytes, CRC-32 `64c49a1b`) and the US Windows 95 release (432,128 bytes, CRC-32
+`5a8db5ad`). Copy it from the CD again. If you have another release, please
+[report it](https://github.com/emdzej/openrf/issues) with the size and CRC-32 shown in the message.
 
 ### “Return Fire (gasm).app” is damaged, or the Windows launcher is blocked
 `Return Fire (gasm).app` is signed ad hoc, not notarized: right-click → **Open**, or

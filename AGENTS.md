@@ -34,7 +34,9 @@ port* from the original.
 2. **No data copied from the executable in the source tree.** Tables the game needs from
    `RFIRE.BIN` (3D models, vehicle descriptors, BNO table, explosion scripts, sound events, HUD
    and select-screen tables, strings) are **loaded at runtime** by `src/exe.c`, which checks the
-   file (431,616 bytes, CRC-32 `64c49a1b`). Generators in `tools/gen_*.py` emit only addresses,
+   file (European build: 431,616 bytes, CRC-32 `64c49a1b`; US build: 432,128 bytes, CRC-32
+   `5a8db5ad`, mapped into the European VA space by `src/exe_us_data.h`, addresses only).
+   Generators in `tools/gen_*.py` emit only addresses,
    counts, types and loader code. Small algorithmic constants and instruction operands are fine;
    tables, geometry and strings are not.
 3. **Cite the original.** Every ported function names its source: `/* Camera_Update 0x403a40 */`.

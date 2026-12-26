@@ -1,5 +1,6 @@
 /* PE loader for the original game executable (see exe.h). */
 #include "exe.h"
+#include "exe_us_data.h"
 #include "vfs.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -59,18 +60,64 @@ static bool map_pe(const uint8_t *d, size_t n)
     return true;
 }
 
+/* US build (May 1996, 432128 bytes): its PE sections and data tables sit at different VAs than the
+   European build the port's table addresses come from. Map its sections, then rebuild the data tables in
+   the European VA space from the generated segment list, translating relocated pointers (exe_us_data.h). */
+static bool map_pe_us(const uint8_t *d, size_t n)
+{
+    if (n < 0x40 || d[0] != 'M' || d[1] != 'Z') return false;
+    uint32_t pe = rd32(d + 0x3c);
+    if ((size_t)pe + 24 > n || memcmp(d + pe, "PE\0\0", 4)) return false;
+    uint32_t nsec = rd16(d + pe + 6), optsz = rd16(d + pe + 20);
+    const uint8_t *opt = d + pe + 24;
+    if ((size_t)pe + 24 + optsz + nsec * 40 > n || optsz < 60) return false;
+    if (rd32(opt + 28) != EXE_IMAGE_BASE) return false;
+    uint32_t us_size = rd32(opt + 56);
+    if (us_size > 0x100000u) return false;
+    uint8_t *us = calloc(1, us_size);
+    if (!us) return false;
+    for (uint32_t i = 0; i < nsec; i++) {
+        const uint8_t *s = opt + optsz + i * 40;
+        uint32_t rva = rd32(s + 12), len = rd32(s + 16), rawoff = rd32(s + 20);
+        if ((uint64_t)rva + len > us_size) len = rva < us_size ? us_size - rva : 0;
+        if ((uint64_t)rawoff + len > n) { free(us); return false; }
+        memcpy(us + rva, d + rawoff, len);
+    }
+    image_size = EXE_IMAGE_SIZE_EU;
+    image = calloc(1, image_size);
+    if (!image) { free(us); return false; }
+    const size_t nptr = sizeof exe_us_ptrs / sizeof exe_us_ptrs[0];
+    for (size_t i = 0; i < sizeof exe_us_segs / sizeof exe_us_segs[0]; i++) {
+        const ExeUsSeg *sg = &exe_us_segs[i];
+        uint64_t eu = (uint64_t)sg->eu - EXE_IMAGE_BASE, usoff = (uint64_t)sg->us - EXE_IMAGE_BASE;
+        if (usoff + 4ull * sg->len > us_size || eu + 4ull * sg->len > image_size) { free(us); free(image); image = NULL; return false; }
+        for (uint32_t k = 0; k < sg->len; k++) {
+            uint32_t v = rd32(us + usoff + 4 * k);
+            size_t lo = 0, hi = nptr;
+            while (lo < hi) { size_t mid = (lo + hi) / 2; if (exe_us_ptrs[mid].us < v) lo = mid + 1; else hi = mid; }
+            if (lo < nptr && exe_us_ptrs[lo].us == v) v = exe_us_ptrs[lo].eu;
+            uint8_t *p = image + eu + 4 * k;
+            p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); p[2] = (uint8_t)(v >> 16); p[3] = (uint8_t)(v >> 24);
+        }
+    }
+    free(us);
+    return true;
+}
+
 static bool finish(const uint8_t *d, size_t n, const char *where)
 {
     uint32_t crc = crc32_ieee(d, n);
-    if (n != EXE_SIZE || crc != EXE_CRC32) {
+    bool eu = n == EXE_SIZE && crc == EXE_CRC32;
+    bool us = n == EXE_SIZE_US && crc == EXE_CRC32_US;
+    if (!eu && !us) {
         snprintf(err, sizeof err,
-                 "%s is not the supported version of the Return Fire game program "
-                 "(found %zu bytes, CRC-32 %08x; expected %u bytes, CRC-32 %08x).\n\n"
+                 "%s is not a supported version of the Return Fire game program "
+                 "(found %zu bytes, CRC-32 %08x; expected %u bytes, CRC-32 %08x, or the US build, %u bytes, CRC-32 %08x).\n\n"
                  "Use RFIRE.BIN from the root of the Return Fire for Windows 95 CD.",
-                 where, n, crc, EXE_SIZE, EXE_CRC32);
+                 where, n, crc, EXE_SIZE, EXE_CRC32, EXE_SIZE_US, EXE_CRC32_US);
         return false;
     }
-    if (!map_pe(d, n)) {
+    if (eu ? !map_pe(d, n) : !map_pe_us(d, n)) {
         free(image); image = NULL;
         snprintf(err, sizeof err, "%s: not a valid Win32 executable image.", where);
         return false;
