@@ -13,8 +13,10 @@
 
 #define EXE_FILE       "RFIRE.BIN"        /* looked up case-insensitively in the data root */
 #define EXE_IMAGE_BASE 0x400000u
-#define EXE_SIZE       431616u            /* the supported build (Return Fire for Windows 95, 1996) */
+#define EXE_SIZE       431616u            /* the European build (Return Fire for Windows 95, 1996) */
 #define EXE_CRC32      0x64c49a1bu        /* CRC-32 (IEEE) of the whole file */
+/* The US build (EXE_SIZE_US / EXE_CRC32_US, exe_us_data.h) is accepted too: its tables are mapped into
+   the European build's VA space on load. */
 
 /* Loads EXE_FILE from the mounted data (vfs_read_all), checks size + CRC-32, maps the sections and runs
    the registered table loaders. Idempotent. On failure returns false and exe_error() explains why. */
